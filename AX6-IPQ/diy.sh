@@ -81,3 +81,22 @@ chmod +x "$DIY_DIR/frp/patch_enable.sh"
 
 #修改主机名
 #sed -i "s/hostname='ImmortalWrt'/hostname='Redmi-AX6'/g" package/base-files/files/bin/config_generate
+
+# ========== 添加 iStore 商店 ==========
+ISTORE_FEED="src-git istore https://github.com/linkease/istore;main"
+# 国内拉取失败就换成下面这行
+# ISTORE_FEED="src-git istore https://gitee.com/linkease/istore;main"
+
+if ! grep -qxF "$ISTORE_FEED" feeds.conf.default; then
+    echo "$ISTORE_FEED" >> feeds.conf.default
+fi
+
+./scripts/feeds update istore
+./scripts/feeds install luci-app-store
+
+# ========== 精简：关闭 NAS、终端相关包（按需） ==========
+# 取消 samba、nfs、终端、不需要的调试组件，释放 rootfs
+sed -i 's/CONFIG_PACKAGE_luci-app-samba4=y/CONFIG_PACKAGE_luci-app-samba4=n/' .config
+sed -i 's/CONFIG_PACKAGE_samba4-server=y/CONFIG_PACKAGE_samba4-server=n/' .config
+sed -i 's/CONFIG_PACKAGE_luci-app-ttyd=y/CONFIG_PACKAGE_luci-app-ttyd=n/' .config
+sed -i 's/CONFIG_PACKAGE_nfs-kernel-server=y/CONFIG_PACKAGE_nfs-kernel-server=n/' .config
